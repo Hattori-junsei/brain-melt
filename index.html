@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05050a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>BRAIN MELT</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="mode-normal">
+    <!-- Full-screen Particle Canvas -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Screen Flash / Saki-bare Overlay -->
+    <div id="flash-overlay"></div>
+
+    <!-- Cracked Glass Overlay for REBORN!! -->
+    <svg id="shatter-overlay" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="#ffffff" stroke-width="2.5" fill="none" opacity="0.95">
+        <path d="M200 380 L140 240 L60 120 M200 380 L280 210 L370 70 M200 380 L340 360 L400 310" />
+        <path d="M200 380 L290 540 L380 720 M200 380 L130 560 L40 740 M200 380 L55 410 L0 460" />
+        <path d="M140 240 L215 170 L280 210 L310 310 L290 540 L180 580 L130 560 L90 430 Z" stroke-width="1.6" />
+        <path d="M200 380 L185 110 M200 380 L240 670 M90 430 L10 260 M310 310 L395 490" stroke-width="1.4" />
+      </g>
+    </svg>
+
+    <!-- Blackout Freeze Overlay (プチュン) -->
+    <div id="blackout-overlay">
+      <div id="blackout-text"></div>
+    </div>
+
+    <!-- TOP BAR: Score, Best, Controls -->
+    <header class="top-hud">
+      <div class="top-meta-row">
+        <div class="best-pill">
+          <span>BEST <strong id="best-score">0</strong></span>
+          <span class="sep">|</span>
+          <span>MAX <strong id="best-rush">0</strong>連</span>
+        </div>
+        <div class="hud-toggles">
+          <button id="btn-sound" class="hud-btn" aria-label="サウンド">🔊</button>
+          <button id="btn-vibe" class="hud-btn" aria-label="バイブ">📳</button>
+          <button id="btn-reset" class="hud-btn danger" aria-label="リセット">↺</button>
+        </div>
+      </div>
+
+      <div class="score-block">
+        <div class="score-label">TOTAL SCORE</div>
+        <div id="total-score" class="total-score">0</div>
+      </div>
+    </header>
+
+    <!-- CENTER STAGE: Status, Main Event Text, Floating Gains -->
+    <main class="stage" id="stage">
+      <div class="status-strip">
+        <div class="stat-box">
+          <span class="stat-label">継続率</span>
+          <span class="stat-val" id="stat-rate">55.0%</span>
+        </div>
+        <div class="stat-box rush-box">
+          <span class="stat-label">RUSH</span>
+          <span class="stat-val" id="stat-rush">0連</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">現在倍率</span>
+          <span class="stat-val" id="stat-mult">x1.0</span>
+        </div>
+      </div>
+
+      <div class="zone-banner hidden" id="zone-banner">OVERDRIVE 残り 5回</div>
+
+      <div class="center-display" id="center-display">
+        <div class="sub-callout" id="sub-callout">TAP TO MELT</div>
+        <div class="main-callout" id="main-callout">READY</div>
+        <div class="gain-callout" id="gain-callout">&nbsp;</div>
+      </div>
+
+      <div class="floating-layer" id="floating-layer"></div>
+    </main>
+
+    <!-- LOWER-MIDDLE: 4 Compact Upgrade Buttons -->
+    <section class="upgrades-grid" id="upgrades-grid">
+      <button class="upg-btn" data-upg="cont">
+        <div class="upg-top">
+          <span class="upg-name">継続率UP</span>
+          <span class="upg-lv" id="lv-cont">Lv.0</span>
+        </div>
+        <div class="upg-val" id="val-cont">55.0% → 58.0%</div>
+        <div class="upg-cost" id="cost-cont">50</div>
+      </button>
+
+      <button class="upg-btn" data-upg="mult">
+        <div class="upg-top">
+          <span class="upg-name">ベース倍率UP</span>
+          <span class="upg-lv" id="lv-mult">Lv.0</span>
+        </div>
+        <div class="upg-val" id="val-mult">x1.0 → x2.2</div>
+        <div class="upg-cost" id="cost-mult">60</div>
+      </button>
+
+      <button class="upg-btn" data-upg="hot">
+        <div class="upg-top">
+          <span class="upg-name">先バレ/激熱UP</span>
+          <span class="upg-lv" id="lv-hot">Lv.0</span>
+        </div>
+        <div class="upg-val" id="val-hot">6% → 8%</div>
+        <div class="upg-cost" id="cost-hot">120</div>
+      </button>
+
+      <button class="upg-btn" data-upg="revive">
+        <div class="upg-top">
+          <span class="upg-name">復活率UP</span>
+          <span class="upg-lv" id="lv-revive">Lv.0</span>
+        </div>
+        <div class="upg-val" id="val-revive">5% → 9%</div>
+        <div class="upg-cost" id="cost-revive">150</div>
+      </button>
+    </section>
+
+    <!-- BOTTOM: Giant Thumb SPIN / CONTINUE Button -->
+    <footer class="control-dock">
+      <button id="btn-spin" class="spin-btn">
+        <span class="spin-btn-label" id="spin-label">PULL / SPIN</span>
+        <span class="spin-btn-sub" id="spin-sub">1タップで抽選＆脳汁ループ</span>
+      </button>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
